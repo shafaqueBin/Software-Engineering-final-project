@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniClinic — Interactive UI Prototype</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --text: #161616;
+      --muted: #525252;
+      --border: #dce3ec;
+      --success: #198038;
+      --warning: #b28600;
+      --danger: #da1e28;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0b1f3a;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    .badge {
+      background: rgba(255,255,255,0.16);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+    nav button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    nav button.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    main {
+      max-width: 1120px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 1.25rem;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; }
+    h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+    .btn-danger { background: var(--danger); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill.scheduled { background: #e5f0ff; color: #0043ce; }
+    .pill.completed, .pill.paid { background: #defbe6; color: var(--success); }
+    .pill.pending { background: #fff1c2; color: #735700; }
+    .pill.cancelled { background: #ffd7d9; color: var(--danger); }
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0b1f3a;
+      color: #fff;
+      padding: 0.75rem 1.1rem;
+      border-radius: 8px;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>UniClinic — Campus Clinic &amp; Billing System</h1>
+      <small>SDLC Prototype / Interactive Mockup (5 Functional Modules)</small>
+    </div>
+    <span class="badge">Prototype v0.1</span>
+  </header>
+
+  <nav role="tablist" aria-label="Clinic Modules">
+    <button class="active" data-tab="patients">1. Patients &amp; Doctors</button>
+    <button data-tab="appointments">2. Appointments</button>
+    <button data-tab="consultations">3. Consultations</button>
+    <button data-tab="billing">4. Billing &amp; Payments</button>
+    <button data-tab="reports">5. Notifications &amp; Reports</button>
+  </nav>
+
+  <main>
+    <!-- Module 1 -->
+    <section id="patients" class="panel active">
+      <div class="card">
+        <h2>Register Patient (Mockup)</h2>
+        <form class="form-grid" onsubmit="event.preventDefault(); showToast('Prototype: Patient registered!');">
+          <div><label>Full Name</label><input required placeholder="e.g. Ayesha Rahman" /></div>
+          <div><label>University ID</label><input required placeholder="e.g. STU-2026-104" /></div>
+          <div><label>Patient Type</label>
+            <select><option value="student">Student (30% Discount)</option><option value="staff">Staff</option><option value="external">External</option></select>
+          </div>
+          <div><label>Email</label><input type="email" required placeholder="ayesha@univ.edu" /></div>
+          <div style="align-self:end;"><button class="btn" type="submit">Add Patient</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Registered Doctors</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Doctor</th><th>Specialization</th><th>Base Fee</th></tr></thead>
+            <tbody>
+              <tr><td>DOC-01</td><td>Dr. Kamal Hossain</td><td>General Medicine</td><td>$40.00</td></tr>
+              <tr><td>DOC-02</td><td>Dr. Nadia Islam</td><td>Dermatology</td><td>$60.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 2 -->
+    <section id="appointments" class="panel">
+      <div class="card">
+        <h2>Book Appointment</h2>
+        <form class="form-grid" onsubmit="event.preventDefault(); showToast('Prototype: Appointment booked & confirmation queued!');">
+          <div><label>Patient</label><select><option>Ayesha Rahman (Student)</option><option>Tariq Hasan (Staff)</option></select></div>
+          <div><label>Doctor</label><select><option>Dr. Kamal Hossain — General</option><option>Dr. Nadia Islam — Dermatology</option></select></div>
+          <div><label>Date</label><input type="date" value="2026-11-28" /></div>
+          <div><label>Time Slot</label><select><option>09:00</option><option>10:00</option><option>11:00</option></select></div>
+          <div style="align-self:end;"><button class="btn" type="submit">Book Slot</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Scheduled Appointments</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Appt ID</th><th>Patient</th><th>Doctor</th><th>Date &amp; Slot</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>APT-101</td><td>Ayesha Rahman</td><td>Dr. Kamal Hossain</td><td>2026-11-28 09:00</td><td><span class="pill scheduled">Scheduled</span></td></tr>
+              <tr><td>APT-102</td><td>Tariq Hasan</td><td>Dr. Nadia Islam</td><td>2026-11-28 10:00</td><td><span class="pill completed">Completed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 3 -->
+    <section id="consultations" class="panel">
+      <div class="card">
+        <h2>Record Consultation</h2>
+        <form onsubmit="event.preventDefault(); showToast('Prototype: Consultation saved & invoice generated!');">
+          <div class="form-grid">
+            <div><label>Appointment</label><select><option>APT-101 — Ayesha Rahman</option></select></div>
+            <div><label>Diagnosis</label><input required placeholder="e.g. Seasonal Flu" /></div>
+            <div><label>Prescription</label><input required placeholder="e.g. Paracetamol 500mg, Rest" /></div>
+          </div>
+          <button class="btn" type="submit">Save Consultation</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Module 4 -->
+    <section id="billing" class="panel">
+      <div class="card">
+        <h2>Invoices &amp; Payment Gateway</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice</th><th>Patient</th><th>Strategy Applied</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>INV-501</td><td>Ayesha Rahman</td><td>StudentDiscount (30% off)</td><td>$28.00</td>
+                <td><span class="pill pending">Pending</span></td>
+                <td><button class="btn btn-sm" onclick="showToast('Prototype: Paid via PaymentGatewayAdapter!')">Pay Now</button></td>
+              </tr>
+              <tr>
+                <td>INV-500</td><td>Tariq Hasan</td><td>StandardBilling</td><td>$60.00</td>
+                <td><span class="pill paid">Paid</span></td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module 5 -->
+    <section id="reports" class="panel">
+      <div class="grid">
+        <div class="card"><div class="stat-label">Total Appointments</div><div class="stat-value">12</div></div>
+        <div class="card"><div class="stat-label">Completed Visits</div><div class="stat-value">8</div></div>
+        <div class="card"><div class="stat-label">Collected Revenue</div><div class="stat-value">$342.00</div></div>
+      </div>
+      <div class="card">
+        <h2>Recent Notifications Log</h2>
+        <ul style="padding-left:1.2rem;">
+          <li>[EmailNotifier] Confirmation sent to ayesha@univ.edu for APT-101</li>
+          <li>[SMSNotifier] Payment receipt sent for INV-500 ($60.00)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const tabs = document.querySelectorAll('nav button');
+    const panels = document.querySelectorAll('.panel');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+  </script>
+</body>
+</html>
