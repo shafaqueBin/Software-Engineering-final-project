@@ -138,6 +138,21 @@ class TestServicesWithMocks(unittest.TestCase):
         self.assertEqual(summary["collected_revenue"], 70.0)
         self.assertEqual(summary["pending_revenue"], 100.0)
 
+    def test_appointment_cancel_and_reschedule(self) -> None:
+        self.repo.get_appointment.return_value = Appointment(
+            id=10, patient_id=1, doctor_id=1, date="2026-11-28", time_slot="09:00", status="SCHEDULED"
+        )
+        self.repo.is_slot_booked.return_value = False
+        service = AppointmentService(self.repo, self.bus)
+
+        rescheduled = service.reschedule_appointment(10, "2026-11-29", "11:00")
+        self.assertEqual(rescheduled.date, "2026-11-29")
+        self.repo.reschedule_appointment.assert_called_once_with(10, "2026-11-29", "11:00")
+
+        cancelled = service.cancel_appointment(10)
+        self.assertEqual(cancelled.status, "CANCELLED")
+        self.repo.update_appointment_status.assert_called_with(10, "CANCELLED")
+
 
 if __name__ == "__main__":
     unittest.main()
